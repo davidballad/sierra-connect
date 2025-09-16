@@ -10,6 +10,8 @@ const NavLink = ({ href, children }: { href: string; children: React.ReactNode }
 );
 
 export default function Header() {
+  const currentUserId = '2'; // Assuming current user is Ana Garcia (id: 2)
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
@@ -42,7 +44,7 @@ export default function Header() {
                 <NavLink href="/">Search</NavLink>
                 <NavLink href="/offer-trip">Offer Trip</NavLink>
                 <NavLink href="/messages">Messages</NavLink>
-                <NavLink href="/profile/1">Profile</NavLink>
+                <NavLink href={`/profile/${currentUserId}`}>Profile</NavLink>
               </nav>
             </SheetContent>
           </Sheet>
@@ -50,7 +52,7 @@ export default function Header() {
 
         <div className="items-center justify-end flex-1 hidden md:flex">
           <Button variant="ghost" size="icon" asChild>
-            <Link href="/profile/1">
+            <Link href={`/profile/${currentUserId}`}>
               <User className="h-5 w-5" />
               <span className="sr-only">Profile</span>
             </Link>

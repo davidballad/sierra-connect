@@ -1,3 +1,8 @@
+
+"use client";
+
+import { useState } from 'react';
+import { format } from 'date-fns';
 import {
   ArrowRight,
   Calendar as CalendarIcon,
@@ -17,9 +22,11 @@ import { trips, users } from '@/lib/data';
 import TripCard from '@/components/trip-card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
 
 export default function Home() {
   const availableTrips = trips.slice(0, 3);
+  const [date, setDate] = useState<Date | undefined>();
 
   return (
     <div className="container py-8">
@@ -57,15 +64,20 @@ export default function Home() {
                   <PopoverTrigger asChild>
                     <Button
                       variant={'outline'}
-                      className="w-full justify-start text-left font-normal"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !date && "text-muted-foreground"
+                      )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      <span>Pick a date</span>
+                      {date ? format(date, "PPP") : <span>Pick a date</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
                     <Calendar
                       mode="single"
+                      selected={date}
+                      onSelect={setDate}
                       initialFocus
                     />
                   </PopoverContent>
