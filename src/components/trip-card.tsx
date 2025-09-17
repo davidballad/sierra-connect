@@ -1,6 +1,10 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
 import { ArrowRight, Calendar, Car, Clock, Star, Users } from 'lucide-react';
-import Image from 'next/image';
 import { format } from 'date-fns';
+import { utcToZonedTime } from 'date-fns-tz';
 
 import { Trip, User } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -33,9 +37,23 @@ const InfoPill = ({
 );
 
 export default function TripCard({ trip, driver }: TripCardProps) {
-  const departureDate = format(new Date(trip.departureTime), 'EEE, MMM d');
-  const departureTime = format(new Date(trip.departureTime), 'h:mm a');
-  const arrivalTime = format(new Date(trip.arrivalTime), 'h:mm a');
+  const [clientDepartureDate, setClientDepartureDate] = useState('');
+  const [clientDepartureTime, setClientDepartureTime] = useState('');
+  const [clientArrivalTime, setClientArrivalTime] = useState('');
+
+  useEffect(() => {
+    // The server-rendered dates are UTC. We need to convert them to the user's local timezone on the client.
+    // However, to avoid hydration issues, we assume a common timezone for display purposes, like 'America/Guayaquil' for Ecuador.
+    // A better solution for a production app would be to get the user's actual timezone.
+    const timeZone = 'America/Guayaquil';
+    const departureDateTime = utcToZonedTime(new Date(trip.departureTime), timeZone);
+    const arrivalDateTime = utcToZonedTime(new Date(trip.arrivalTime), timeZone);
+
+    setClientDepartureDate(format(departureDateTime, 'EEE, MMM d'));
+    setClientDepartureTime(format(departureDateTime, 'h:mm a'));
+    setClientArrivalTime(format(arrivalDateTime, 'h:mm a'));
+  }, [trip.departureTime, trip.arrivalTime]);
+
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -69,8 +87,8 @@ export default function TripCard({ trip, driver }: TripCardProps) {
           </Badge>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <InfoPill icon={Calendar} text={departureDate} />
-          <InfoPill icon={Clock} text={`${departureTime} - ${arrivalTime}`} />
+          <InfoPill icon={Calendar} text={clientDepartureDate} />
+          <InfoPill icon={Clock} text={clientDepartureTime && clientArrivalTime ? `${clientDepartureTime} - ${clientArrivalTime}` : ''} />
           <InfoPill icon={Users} text={`${trip.seatsAvailable} seats left`} />
         </div>
       </CardContent>
