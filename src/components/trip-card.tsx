@@ -20,6 +20,8 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { users } from '@/lib/data';
 import Link from 'next/link';
+import { useAuth } from '@/context/auth-context';
+import { useRouter } from 'next/navigation';
 
 type TripCardProps = {
   trip: Trip;
@@ -43,16 +45,11 @@ export default function TripCard({ trip, driver }: TripCardProps) {
   const [clientDepartureDate, setClientDepartureDate] = useState('');
   const [clientDepartureTime, setClientDepartureTime] = useState('');
   const [clientArrivalTime, setClientArrivalTime] = useState('');
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const { user, loading } = useAuth();
+  const router = useRouter();
   const { toast } = useToast();
 
   useEffect(() => {
-    // For this mock, we assume the current user is 'Ana Garcia' (id: 2)
-    const user = users.find(u => u.id === '2');
-    if (user) {
-      setCurrentUser(user as User);
-    }
-    
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const departureDateTime = toZonedTime(new Date(trip.departureTime), timeZone);
     const arrivalDateTime = toZonedTime(new Date(trip.arrivalTime), timeZone);
@@ -63,7 +60,16 @@ export default function TripCard({ trip, driver }: TripCardProps) {
   }, [trip.departureTime, trip.arrivalTime]);
 
   const handleBookSeat = () => {
-    if (!currentUser?.isVerified) {
+    if (!user) {
+       toast({
+        variant: "destructive",
+        title: "Please Sign In",
+        description: "You need to be signed in to book a trip.",
+        action: <Button asChild variant="secondary"><Link href="/signin">Sign In</Link></Button>,
+      });
+      return;
+    }
+    if (!user.isVerified) {
       toast({
         variant: "destructive",
         title: "Verification Required",
@@ -121,7 +127,7 @@ export default function TripCard({ trip, driver }: TripCardProps) {
           <p className="text-2xl font-bold">${trip.price.toFixed(2)}</p>
           <p className="text-sm text-muted-foreground -mt-1">per seat</p>
         </div>
-        <Button size="lg" className="bg-primary hover:bg-primary/90" onClick={handleBookSeat}>
+        <Button size="lg" className="bg-primary hover:bg-primary/90" onClick={handleBookSeat} disabled={loading}>
           Book Seat
         </Button>
       </CardFooter>

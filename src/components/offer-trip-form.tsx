@@ -34,9 +34,8 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { users } from "@/lib/data";
-import { useEffect, useState } from "react";
-import { User } from "@/lib/types";
+import { useAuth } from "@/context/auth-context";
+import { useRouter } from "next/navigation";
 
 
 const formSchema = z.object({
@@ -52,15 +51,9 @@ const ecuadorianCities = ["Quito", "Guayaquil", "Cuenca", "Manta", "Ambato", "Lo
 
 export default function OfferTripForm() {
   const { toast } = useToast();
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const { user, loading } = useAuth();
+  const router = useRouter();
 
-  useEffect(() => {
-    // For this mock, we assume the current user is 'Ana Garcia' (id: 2)
-    const user = users.find(u => u.id === '2');
-    if (user) {
-      setCurrentUser(user as User);
-    }
-  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -83,7 +76,26 @@ export default function OfferTripForm() {
     form.reset();
   }
 
-  if (!currentUser?.isVerified) {
+  if (loading) {
+    return <div>Loading...</div>; // Or a skeleton loader
+  }
+
+  if (!user) {
+    return (
+      <Alert variant="destructive">
+        <ShieldAlert className="h-4 w-4" />
+        <AlertTitle>Authentication Required</AlertTitle>
+        <AlertDescription>
+          You must be signed in to offer a trip.
+          <Button asChild className="mt-4 w-full">
+            <Link href="/signin">Sign In</Link>
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  if (!user.isVerified) {
     return (
       <Alert variant="destructive">
         <ShieldAlert className="h-4 w-4" />

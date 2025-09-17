@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Send, Bot, Languages } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Send, Bot, Languages, ShieldAlert } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { Conversation, Message, User } from "@/lib/types";
+import { Conversation, Message } from "@/lib/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -22,25 +22,31 @@ import {
 } from "@/components/ui/select";
 import { translateAndSanitizeMessages } from "@/ai/flows/translate-and-sanitize-messages";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/auth-context";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import Link from "next/link";
+import { conversations as mockConversations } from "@/lib/data";
 
-type ChatInterfaceProps = {
-  conversations: Conversation[];
-  currentUser: User;
-};
-
-export default function ChatInterface({
-  conversations: initialConversations,
-  currentUser,
-}: ChatInterfaceProps) {
+export default function ChatInterface() {
+  const { user, loading } = useAuth();
   const [conversations, setConversations] =
-    useState<Conversation[]>(initialConversations);
+    useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<
     string | null
-  >(conversations[0]?.id ?? null);
+  >(null);
   const [newMessage, setNewMessage] = useState("");
   const [targetLanguage, setTargetLanguage] = useState("English");
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (user) {
+       // In a real app, you would fetch conversations for the current user.
+       // For now, we'll use the mock data.
+       setConversations(mockConversations);
+       setActiveConversationId(mockConversations[0]?.id ?? null);
+    }
+  }, [user]);
 
   const activeConversation = conversations.find(
     (c) => c.id === activeConversationId
@@ -48,13 +54,13 @@ export default function ChatInterface({
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim() || !activeConversation) return;
+    if (!newMessage.trim() || !activeConversation || !user) return;
 
     setIsSending(true);
 
     const originalMessage: Message = {
       id: crypto.randomUUID(),
-      senderId: currentUser.id,
+      senderId: user.id,
       text: newMessage,
       timestamp: new Date().toISOString(),
       isOwn: true,
@@ -83,7 +89,7 @@ export default function ChatInterface({
         timestamp: new Date().toISOString(),
       };
 
-      const finalConversations = conversations.map((convo) => {
+      const finalConversations = updatedConversations.map((convo) => {
         if (convo.id === activeConversation.id) {
             // Replace optimistic update with final data
             const otherMessages = convo.messages.filter(m => m.id !== originalMessage.id);
@@ -101,11 +107,32 @@ export default function ChatInterface({
         description: "Failed to translate and send the message.",
       });
       // Revert optimistic update on error
-      setConversations(initialConversations);
+      setConversations(conversations);
     } finally {
       setIsSending(false);
     }
   };
+  
+  if (loading) {
+    return <div className="container flex items-center justify-center py-12">Loading...</div>;
+  }
+
+  if (!user) {
+    return (
+       <div className="container h-[calc(100vh-4rem)] py-6 flex items-center justify-center">
+        <Alert variant="destructive" className="max-w-md">
+            <ShieldAlert className="h-4 w-4" />
+            <AlertTitle>Authentication Required</AlertTitle>
+            <AlertDescription>
+            You must be signed in to view your messages.
+            <Button asChild className="mt-4 w-full">
+                <Link href="/signin">Sign In</Link>
+            </Button>
+            </AlertDescription>
+        </Alert>
+       </div>
+    );
+  }
 
   return (
     <Card className="h-full grid grid-cols-1 md:grid-cols-[300px_1fr] overflow-hidden">
@@ -162,7 +189,7 @@ export default function ChatInterface({
             <ScrollArea className="flex-1 p-4">
               <div className="space-y-4">
                 {activeConversation.messages.map((msg, index) => {
-                    const isOwn = msg.senderId === currentUser.id;
+                    const isOwn = msg.senderId === user.id;
                     const isAi = msg.senderId === 'ai';
                     return (
                         <div key={index}>

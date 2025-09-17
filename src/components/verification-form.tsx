@@ -11,8 +11,10 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "./ui/card";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import { useAuth } from "@/context/auth-context";
 
 export default function VerificationForm() {
+  const { user } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,9 +51,20 @@ export default function VerificationForm() {
       });
       return;
     }
+     if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Not authenticated",
+        description: "You must be signed in to submit verification.",
+      });
+      return;
+    }
+
 
     setIsSubmitting(true);
-    // Simulate API call for submission
+    // In a real app, you would upload the file to a storage service (like Firebase Storage)
+    // and then update the user's status in your database.
+    console.log(`Submitting verification for user: ${user.id} with file: ${file.name}`);
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     setIsSubmitting(false);

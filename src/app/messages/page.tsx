@@ -1,17 +1,19 @@
+"use client";
+
 import ChatInterface from "@/components/chat-interface";
-import { conversations, users } from "@/lib/data";
+import { useAuth } from "@/context/auth-context";
 
 export default function MessagesPage() {
-  // For this mock, we assume the current user is 'Ana Garcia' (id: 2)
-  const currentUser = users.find(u => u.id === '2');
-  if (!currentUser) return <div>User not found</div>;
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return <div className="container flex items-center justify-center py-12">Loading...</div>;
+  }
 
+  // The ChatInterface component now handles the logic for unauthenticated users
   return (
     <div className="container h-[calc(100vh-4rem)] py-6">
-      <ChatInterface 
-        conversations={conversations} 
-        currentUser={currentUser}
-      />
+      <ChatInterface />
     </div>
   );
 }

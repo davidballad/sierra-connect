@@ -1,15 +1,33 @@
+"use client";
+
 import UserProfile from '@/components/user-profile';
 import { users, reviews, trips } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
+import { useAuth } from '@/context/auth-context';
+import { useEffect } from 'react';
 
 export default function ProfilePage({ params }: { params: { id: string } }) {
+  const { user: authUser, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !authUser) {
+      router.push('/signin');
+    }
+  }, [authUser, loading, router]);
+
   const user = users.find((u) => u.id === params.id);
+  
+  if (loading) {
+    return <div className="container flex items-center justify-center py-12">Loading...</div>;
+  }
   
   if (!user) {
     notFound();
   }
 
-  const userReviews = reviews.filter(r => r.id !== user.id); // Mocking reviews about the user
+  // In a real app, you would fetch these from your backend based on the user ID
+  const userReviews = reviews.filter(r => r.id !== user.id); 
   const userTrips = trips.filter(t => t.driverId === user.id);
 
   return (

@@ -1,16 +1,21 @@
 
+"use client";
+
 import VerificationForm from "@/components/verification-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { users } from "@/lib/data";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/auth-context";
 
 export default function VerifyPage() {
-    // For this mock, we assume the current user is 'Ana Garcia' (id: 2)
-    const currentUser = users.find(u => u.id === '2');
+    const { user, loading } = useAuth();
 
+    if (loading) {
+        return <div className="container flex items-center justify-center py-12">Loading...</div>;
+    }
+    
     return (
         <div className="container py-8">
             <div className="max-w-2xl mx-auto">
@@ -25,7 +30,18 @@ export default function VerifyPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {currentUser?.isVerified ? (
+                        {!user ? (
+                            <Alert variant="destructive">
+                                <ShieldAlert className="h-4 w-4" />
+                                <AlertTitle>Authentication Required</AlertTitle>
+                                <AlertDescription>
+                                You must be signed in to verify your account.
+                                <Button asChild className="mt-4 w-full">
+                                    <Link href="/signin">Sign In</Link>
+                                </Button>
+                                </AlertDescription>
+                            </Alert>
+                        ) : user.isVerified ? (
                              <Alert className="border-green-500 text-green-700">
                                 <ShieldCheck className="h-4 w-4 text-green-500" />
                                 <AlertTitle className="text-green-700">You are verified!</AlertTitle>
