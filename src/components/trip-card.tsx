@@ -17,6 +17,9 @@ import {
   CardHeader,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
+import { users } from '@/lib/data';
+import Link from 'next/link';
 
 type TripCardProps = {
   trip: Trip;
@@ -40,12 +43,17 @@ export default function TripCard({ trip, driver }: TripCardProps) {
   const [clientDepartureDate, setClientDepartureDate] = useState('');
   const [clientDepartureTime, setClientDepartureTime] = useState('');
   const [clientArrivalTime, setClientArrivalTime] = useState('');
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
-    // The server-rendered dates are UTC. We need to convert them to the user's local timezone on the client.
-    // However, to avoid hydration issues, we assume a common timezone for display purposes, like 'America/Guayaquil' for Ecuador.
-    // A better solution for a production app would be to get the user's actual timezone.
-    const timeZone = 'America/Guayaquil';
+    // For this mock, we assume the current user is 'Ana Garcia' (id: 2)
+    const user = users.find(u => u.id === '2');
+    if (user) {
+      setCurrentUser(user as User);
+    }
+    
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const departureDateTime = toZonedTime(new Date(trip.departureTime), timeZone);
     const arrivalDateTime = toZonedTime(new Date(trip.arrivalTime), timeZone);
 
@@ -54,6 +62,21 @@ export default function TripCard({ trip, driver }: TripCardProps) {
     setClientArrivalTime(format(arrivalDateTime, 'h:mm a'));
   }, [trip.departureTime, trip.arrivalTime]);
 
+  const handleBookSeat = () => {
+    if (!currentUser?.isVerified) {
+      toast({
+        variant: "destructive",
+        title: "Verification Required",
+        description: "Please verify your account before booking a trip.",
+        action: <Button asChild variant="secondary"><Link href="/verify">Verify Now</Link></Button>,
+      });
+      return;
+    }
+    toast({
+      title: "Seat Booked!",
+      description: "Your seat has been successfully booked.",
+    });
+  };
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -98,7 +121,7 @@ export default function TripCard({ trip, driver }: TripCardProps) {
           <p className="text-2xl font-bold">${trip.price.toFixed(2)}</p>
           <p className="text-sm text-muted-foreground -mt-1">per seat</p>
         </div>
-        <Button size="lg" className="bg-primary hover:bg-primary/90">
+        <Button size="lg" className="bg-primary hover:bg-primary/90" onClick={handleBookSeat}>
           Book Seat
         </Button>
       </CardFooter>

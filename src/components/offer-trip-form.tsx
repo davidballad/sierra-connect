@@ -4,7 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, ShieldAlert } from "lucide-react";
+import Link from 'next/link';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import { users } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { User } from "@/lib/types";
+
 
 const formSchema = z.object({
   from: z.string().min(2, "Please enter a valid city"),
@@ -46,6 +52,15 @@ const ecuadorianCities = ["Quito", "Guayaquil", "Cuenca", "Manta", "Ambato", "Lo
 
 export default function OfferTripForm() {
   const { toast } = useToast();
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    // For this mock, we assume the current user is 'Ana Garcia' (id: 2)
+    const user = users.find(u => u.id === '2');
+    if (user) {
+      setCurrentUser(user as User);
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,6 +81,21 @@ export default function OfferTripForm() {
       className: "bg-accent text-accent-foreground",
     });
     form.reset();
+  }
+
+  if (!currentUser?.isVerified) {
+    return (
+      <Alert variant="destructive">
+        <ShieldAlert className="h-4 w-4" />
+        <AlertTitle>Verification Required</AlertTitle>
+        <AlertDescription>
+          You must verify your account before you can offer a trip. Please complete the verification process.
+          <Button asChild className="mt-4 w-full">
+            <Link href="/verify">Verify Your Account</Link>
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
   }
 
   return (

@@ -16,7 +16,7 @@ export const users: User[] = [
     avatarUrl: 'https://picsum.photos/seed/2/100/100',
     rating: 4.8,
     reviewsCount: 88,
-    isVerified: true,
+    isVerified: false, // Changed to false to demonstrate verification flow
   },
   {
     id: '3',

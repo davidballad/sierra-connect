@@ -1,7 +1,9 @@
 import Link from 'next/link';
-import { Car, MessageCircle, User } from 'lucide-react';
+import { Car, MessageCircle, User, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { users } from '@/lib/data';
+import { Badge } from './ui/badge';
 
 const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <Link href={href} className="text-muted-foreground transition-colors hover:text-foreground">
@@ -11,6 +13,7 @@ const NavLink = ({ href, children }: { href: string; children: React.ReactNode }
 
 export default function Header() {
   const currentUserId = '2'; // Assuming current user is Ana Garcia (id: 2)
+  const currentUser = users.find(u => u.id === currentUserId);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -45,12 +48,26 @@ export default function Header() {
                 <NavLink href="/offer-trip">Offer Trip</NavLink>
                 <NavLink href="/messages">Messages</NavLink>
                 <NavLink href={`/profile/${currentUserId}`}>Profile</NavLink>
+                 {!currentUser?.isVerified && (
+                  <Link href="/verify" className="flex items-center gap-2 text-destructive">
+                    <ShieldAlert className="w-5 h-5" />
+                    Verify Account
+                  </Link>
+                )}
               </nav>
             </SheetContent>
           </Sheet>
         </div>
 
-        <div className="items-center justify-end flex-1 hidden md:flex">
+        <div className="items-center justify-end flex-1 hidden md:flex space-x-2">
+            {!currentUser?.isVerified && (
+              <Button variant="destructive" asChild>
+                <Link href="/verify">
+                  <ShieldAlert className="w-4 h-4 mr-2" />
+                  Verify Account
+                </Link>
+              </Button>
+            )}
           <Button variant="ghost" size="icon" asChild>
             <Link href={`/profile/${currentUserId}`}>
               <User className="h-5 w-5" />
