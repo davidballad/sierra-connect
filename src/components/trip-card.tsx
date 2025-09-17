@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, Calendar, Car, Clock, Star, Users } from 'lucide-react';
 import { format } from 'date-fns';
-import { utcToZonedTime } from 'date-fns-tz';
+import { toZonedTime } from 'date-fns-tz';
 
 import { Trip, User } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -46,8 +46,8 @@ export default function TripCard({ trip, driver }: TripCardProps) {
     // However, to avoid hydration issues, we assume a common timezone for display purposes, like 'America/Guayaquil' for Ecuador.
     // A better solution for a production app would be to get the user's actual timezone.
     const timeZone = 'America/Guayaquil';
-    const departureDateTime = utcToZonedTime(new Date(trip.departureTime), timeZone);
-    const arrivalDateTime = utcToZonedTime(new Date(trip.arrivalTime), timeZone);
+    const departureDateTime = toZonedTime(new Date(trip.departureTime), timeZone);
+    const arrivalDateTime = toZonedTime(new Date(trip.arrivalTime), timeZone);
 
     setClientDepartureDate(format(departureDateTime, 'EEE, MMM d'));
     setClientDepartureTime(format(departureDateTime, 'h:mm a'));
