@@ -1,7 +1,11 @@
 {
   "name": "Sierra Connect",
-  "short_name": "SierraConnect",
+  "short_name": "Sierra",
   "description": "Reliable inter-city ride-sharing in the Sierra region of Ecuador.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0096C7",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -13,9 +17,5 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ],
-  "theme_color": "#FFFFFF",
-  "background_color": "#FFFFFF",
-  "start_url": "/",
-  "display": "standalone",
-  "orientation
+  ]
+}
