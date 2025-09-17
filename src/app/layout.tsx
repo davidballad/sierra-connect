@@ -5,8 +5,8 @@ import Header from '@/components/header';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Cuenca Connect',
-  description: 'Reliable inter-city ride-sharing in Ecuador.',
+  title: 'Sierra Connect',
+  description: 'Reliable inter-city ride-sharing in the Sierra region of Ecuador.',
 };
 
 export default function RootLayout({

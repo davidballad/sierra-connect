@@ -25,7 +25,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 
 export default function Home() {
-  const availableTrips = trips.slice(0, 3);
+  const availableTrips = trips.slice(0, 6);
   const [date, setDate] = useState<Date | undefined>();
 
   return (
@@ -33,7 +33,7 @@ export default function Home() {
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-headline">
-            Find your next ride in Ecuador
+            Find your next ride in the Sierra
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Reliable, safe, and affordable inter-city travel.

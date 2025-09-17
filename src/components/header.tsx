@@ -21,7 +21,7 @@ export default function Header() {
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Car className="h-6 w-6 text-primary" />
-            <span className="font-bold">Cuenca Connect</span>
+            <span className="font-bold">Sierra Connect</span>
           </Link>
           <nav className="flex items-center space-x-6 text-sm font-medium">
             <NavLink href="/">Search</NavLink>
@@ -33,7 +33,7 @@ export default function Header() {
         <div className="flex w-full items-center justify-between md:hidden">
           <Link href="/" className="flex items-center space-x-2">
              <Car className="h-6 w-6 text-primary" />
-            <span className="font-bold">Cuenca Connect</span>
+            <span className="font-bold">Sierra Connect</span>
           </Link>
            <Sheet>
             <SheetTrigger asChild>
