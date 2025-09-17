@@ -5,3 +5,7 @@ runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
+# The command to start your web server.
+# The 'npm run build' command is automatically run by App Hosting during deployment.
+# The 'start' script is defined in your 'package.json' file.
+run: npm run start
