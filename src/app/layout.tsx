@@ -8,6 +8,7 @@ import { AuthProvider } from '@/context/auth-context';
 export const metadata: Metadata = {
   title: 'Sierra Connect',
   description: 'Reliable inter-city ride-sharing in the Sierra region of Ecuador.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
