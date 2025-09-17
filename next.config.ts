@@ -30,9 +30,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {
-    
-  },
+  experimental: {},
 };
 
 export default nextConfig;
